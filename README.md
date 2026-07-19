@@ -8,8 +8,6 @@ De app heeft nu echte serverlogin via PHP:
 - verificatiecode via e-mail
 - sessies via servercookies
 - planning per gebruiker op de server
-- Google OAuth
-- Apple Sign in
 
 ## Lokaal bekijken
 
@@ -56,13 +54,6 @@ GitHub Actions maakt tijdens deploy automatisch `api/config.generated.php` uit s
 | --- | --- |
 | `APP_URL` | `https://www.toomanyapps.store/zomerfit-planner` |
 | `MAIL_FROM` | `ZomerFit Planner <no-reply@toomanyapps.store>` |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `APPLE_CLIENT_ID` | Apple Services ID |
-| `APPLE_TEAM_ID` | Apple Developer Team ID |
-| `APPLE_KEY_ID` | Apple private key ID |
-| `APPLE_PRIVATE_KEY` | Apple `.p8` private key |
-| `APPLE_CLIENT_SECRET` | Optioneel, als je zelf een Apple client secret maakt |
 
 `APP_URL` mag geen slash achteraan hebben.
 
@@ -81,39 +72,6 @@ MAIL_FROM=ZomerFit Planner <no-reply@toomanyapps.store>
 ```
 
 Als mail niet aankomt, controleer spam en of je domeinmail correct ingesteld staat.
-
-## Google login
-
-Maak in Google Cloud Console een OAuth Client aan voor een webapp.
-
-Authorized redirect URI:
-
-```text
-https://www.toomanyapps.store/zomerfit-planner/api/oauth-callback.php
-```
-
-Zet daarna `GOOGLE_CLIENT_ID` en `GOOGLE_CLIENT_SECRET` in GitHub secrets.
-
-## Apple login
-
-Apple Sign in vereist een Apple Developer account.
-
-Gebruik als redirect URL:
-
-```text
-https://www.toomanyapps.store/zomerfit-planner/api/oauth-callback.php
-```
-
-Zet daarna minstens:
-
-```text
-APPLE_CLIENT_ID
-APPLE_TEAM_ID
-APPLE_KEY_ID
-APPLE_PRIVATE_KEY
-```
-
-Als je zelf een Apple client secret genereert, kun je ook alleen `APPLE_CLIENT_SECRET` naast `APPLE_CLIENT_ID` zetten.
 
 ## Eerste push naar GitHub
 

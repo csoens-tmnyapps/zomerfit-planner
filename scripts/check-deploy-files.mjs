@@ -7,8 +7,6 @@ const requiredFiles = [
   ".htaccess",
   "api/auth.php",
   "api/planning.php",
-  "api/oauth.php",
-  "api/oauth-callback.php",
   "api/bootstrap.php",
   "data/.htaccess"
 ];

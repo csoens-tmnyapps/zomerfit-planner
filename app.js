@@ -145,8 +145,6 @@ const els = {
   sendRegisterCode: document.getElementById("sendRegisterCode"),
   mailPreview: document.getElementById("mailPreview"),
   mailPreviewCode: document.getElementById("mailPreviewCode"),
-  googleLogin: document.getElementById("googleLogin"),
-  appleLogin: document.getElementById("appleLogin"),
   authMessage: document.getElementById("authMessage"),
   currentUserLabel: document.getElementById("currentUserLabel"),
   logoutButton: document.getElementById("logoutButton"),
@@ -738,38 +736,6 @@ async function loginPasswordAccount() {
   showToast("Ingelogd");
 }
 
-function signInWithProvider(provider) {
-  if (backendAvailable) {
-    window.location.href = `${API_BASE}/oauth.php?provider=${encodeURIComponent(provider)}`;
-    return;
-  }
-
-  const labels = {
-    google: "Google",
-    apple: "Apple"
-  };
-  const providerLabel = labels[provider];
-  const importLegacy = auth.users.length === 0 && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
-  let user = auth.users.find((entry) => entry.provider === provider);
-
-  if (!user) {
-    user = {
-      id: `${provider}-${makeId()}`,
-      provider,
-      username: `${providerLabel} gebruiker`,
-      normalizedUsername: `${provider}-gebruiker`,
-      displayName: `${providerLabel} gebruiker`,
-      createdAt: new Date().toISOString()
-    };
-    auth.users.push(user);
-    saveAuth();
-    initializeUserState(user.id, importLegacy);
-  }
-
-  startSession(user);
-  showToast(`${providerLabel}-toegang geopend`);
-}
-
 function loadState(userId = currentUser?.id) {
   try {
     const key = userId ? getAccountStateKey(userId) : STORAGE_KEY;
@@ -1309,13 +1275,7 @@ function renderAuth() {
 
 function renderCurrentUser() {
   if (!currentUser) return;
-  const providerNames = {
-    password: "Username",
-    google: "Google",
-    apple: "Apple"
-  };
-  const provider = providerNames[currentUser.provider] || currentUser.provider;
-  els.currentUserLabel.textContent = `${currentUser.displayName || currentUser.username} · ${provider}`;
+  els.currentUserLabel.textContent = currentUser.displayName || currentUser.username;
 }
 
 function render() {
@@ -1389,8 +1349,6 @@ els.registerForm.addEventListener("submit", async (event) => {
 });
 
 els.sendRegisterCode.addEventListener("click", sendRegistrationCode);
-els.googleLogin.addEventListener("click", () => signInWithProvider("google"));
-els.appleLogin.addEventListener("click", () => signInWithProvider("apple"));
 els.logoutButton.addEventListener("click", logout);
 
 els.addWeek.addEventListener("click", () => {
