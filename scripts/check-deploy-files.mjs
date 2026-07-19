@@ -4,6 +4,7 @@ const requiredFiles = [
   "index.html",
   "styles.css",
   "app.js",
+  "assets/zomerfit-logo.svg",
   ".htaccess",
   "api/auth.php",
   "api/planning.php",

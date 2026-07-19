@@ -72,13 +72,32 @@ textarea:focus-visible {
   box-shadow: var(--shadow);
 }
 
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-lockup > div {
+  min-width: 0;
+}
+
+.app-logo {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 18px;
+  object-fit: contain;
+}
+
 .auth-brand {
   margin-bottom: 18px;
 }
 
 .auth-brand h1 {
   margin: 2px 0 0;
-  font-size: clamp(1.7rem, 6vw, 2.45rem);
+  font-size: clamp(1.45rem, 5vw, 2.25rem);
   line-height: 1.05;
   letter-spacing: 0;
 }
@@ -259,6 +278,16 @@ textarea:focus-visible {
   color: #f9fbf7;
   background: #17211b;
   border-bottom: 4px solid var(--teal);
+}
+
+.topbar-brand {
+  min-width: 210px;
+}
+
+.topbar-logo {
+  width: 50px;
+  height: 50px;
+  flex-basis: 50px;
 }
 
 .topbar h1,
