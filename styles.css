@@ -96,15 +96,18 @@ textarea:focus-visible {
 }
 
 .auth-brand h1 {
-  margin: 2px 0 0;
-  font-size: clamp(1.45rem, 5vw, 2.25rem);
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.35rem);
   line-height: 1.05;
   letter-spacing: 0;
 }
 
-.auth-brand .eyebrow {
-  margin: 0;
+.auth-subtitle {
+  margin: 5px 0 0;
   color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 850;
+  line-height: 1.25;
 }
 
 .auth-tabs {
