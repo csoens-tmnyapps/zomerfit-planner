@@ -136,15 +136,10 @@ textarea:focus-visible {
   border-radius: var(--radius);
 }
 
-.verification-row {
+.verification-step {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 8px;
-}
-
-.verification-row .soft-button {
-  min-height: 42px;
+  gap: 12px;
+  padding-top: 2px;
 }
 
 .mail-preview {
@@ -948,9 +943,6 @@ body.is-dragging-training .day-tab {
     flex-wrap: wrap;
   }
 
-  .verification-row {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media print {

@@ -141,6 +141,7 @@ const els = {
   registerEmail: document.getElementById("registerEmail"),
   registerPassword: document.getElementById("registerPassword"),
   registerPasswordConfirm: document.getElementById("registerPasswordConfirm"),
+  registerVerificationStep: document.getElementById("registerVerificationStep"),
   registerCode: document.getElementById("registerCode"),
   sendRegisterCode: document.getElementById("sendRegisterCode"),
   mailPreview: document.getElementById("mailPreview"),
@@ -555,6 +556,38 @@ function validateRegistrationBasics(checkLocalUsers = true) {
   return { valid: true, username, normalizedUsername, email, normalizedEmail };
 }
 
+function setRegistrationCodeStep(isVisible) {
+  els.registerVerificationStep.hidden = !isVisible;
+  els.registerCode.required = isVisible;
+  els.sendRegisterCode.textContent = isVisible ? "Nieuwe code sturen" : "Code naar mailbox sturen";
+  if (!isVisible) {
+    els.registerCode.value = "";
+    els.mailPreview.hidden = true;
+    els.mailPreviewCode.textContent = "";
+  }
+}
+
+function resetRegistrationCodeStep(message = "") {
+  pendingRegistration = null;
+  setRegistrationCodeStep(false);
+  if (message) {
+    setAuthMessage(message);
+  }
+}
+
+function resetRegistrationCodeWhenIdentityChanges() {
+  if (!pendingRegistration) return;
+
+  const normalizedUsername = normalizeUsername(els.registerUsername.value);
+  const normalizedEmail = normalizeEmail(els.registerEmail.value);
+  if (
+    pendingRegistration.normalizedUsername !== normalizedUsername ||
+    pendingRegistration.normalizedEmail !== normalizedEmail
+  ) {
+    resetRegistrationCodeStep("Vraag een nieuwe code aan voor deze username en e-mail.");
+  }
+}
+
 function sendRegistrationCode() {
   const validation = validateRegistrationBasics(!backendAvailable);
   if (!validation.valid) {
@@ -580,7 +613,9 @@ function sendRegistrationCode() {
         };
         els.mailPreview.hidden = true;
         els.mailPreviewCode.textContent = "";
+        setRegistrationCodeStep(true);
         setAuthMessage(data.message || `Er is een code naar ${validation.email} gestuurd.`, "success");
+        els.registerCode.focus();
       })
       .catch((error) => setAuthMessage(error.message));
     return;
@@ -596,9 +631,11 @@ function sendRegistrationCode() {
     expiresAt: Date.now() + 10 * 60 * 1000
   };
 
+  setRegistrationCodeStep(true);
   els.mailPreview.hidden = false;
   els.mailPreviewCode.textContent = code;
   setAuthMessage(`Er is een code naar ${validation.email} gestuurd.`, "success");
+  els.registerCode.focus();
 }
 
 async function registerPasswordAccount() {
@@ -608,6 +645,11 @@ async function registerPasswordAccount() {
 
   if (!validation.valid) {
     setAuthMessage(validation.message);
+    return;
+  }
+
+  if (!pendingRegistration) {
+    sendRegistrationCode();
     return;
   }
 
@@ -628,9 +670,7 @@ async function registerPasswordAccount() {
         }
       });
       els.registerForm.reset();
-      pendingRegistration = null;
-      els.mailPreview.hidden = true;
-      els.mailPreviewCode.textContent = "";
+      resetRegistrationCodeStep();
       currentUser = data.user;
       state = await loadServerState();
       setAuthMessage("");
@@ -642,15 +682,9 @@ async function registerPasswordAccount() {
     return;
   }
 
-  if (!pendingRegistration) {
-    setAuthMessage("Vraag eerst een verificatiecode aan.");
-    return;
-  }
   if (Date.now() > pendingRegistration.expiresAt) {
     setAuthMessage("De verificatiecode is verlopen. Vraag een nieuwe code aan.");
-    pendingRegistration = null;
-    els.mailPreview.hidden = true;
-    els.mailPreviewCode.textContent = "";
+    resetRegistrationCodeStep();
     return;
   }
   if (
@@ -684,9 +718,7 @@ async function registerPasswordAccount() {
   saveAuth();
   initializeUserState(user.id, importLegacy);
   els.registerForm.reset();
-  pendingRegistration = null;
-  els.mailPreview.hidden = true;
-  els.mailPreviewCode.textContent = "";
+  resetRegistrationCodeStep();
   startSession(user);
   showToast("Je user is aangemaakt.");
 }
@@ -1349,6 +1381,9 @@ els.registerForm.addEventListener("submit", async (event) => {
 });
 
 els.sendRegisterCode.addEventListener("click", sendRegistrationCode);
+[els.registerUsername, els.registerEmail].forEach((input) => {
+  input.addEventListener("input", resetRegistrationCodeWhenIdentityChanges);
+});
 els.logoutButton.addEventListener("click", logout);
 
 els.addWeek.addEventListener("click", () => {

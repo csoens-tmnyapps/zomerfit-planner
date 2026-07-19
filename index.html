@@ -48,18 +48,18 @@
             <span>Password herhalen</span>
             <input type="password" id="registerPasswordConfirm" autocomplete="new-password" minlength="6" required>
           </label>
-          <div class="verification-row">
+          <button class="soft-button full" type="button" id="sendRegisterCode">Code naar mailbox sturen</button>
+          <div class="verification-step" id="registerVerificationStep" hidden>
             <label>
               <span>Verificatiecode</span>
-              <input type="text" id="registerCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+              <input type="text" id="registerCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
             </label>
-            <button class="soft-button" type="button" id="sendRegisterCode">Code versturen</button>
+            <div class="mail-preview" id="mailPreview" hidden>
+              <span class="mail-preview-label">Mailbox</span>
+              <strong id="mailPreviewCode"></strong>
+            </div>
+            <button class="primary-button full" type="submit">Account maken</button>
           </div>
-          <div class="mail-preview" id="mailPreview" hidden>
-            <span class="mail-preview-label">Mailbox</span>
-            <strong id="mailPreviewCode"></strong>
-          </div>
-          <button class="primary-button full" type="submit">Account maken</button>
         </form>
 
         <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
