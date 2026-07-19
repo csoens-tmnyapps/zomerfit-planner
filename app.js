@@ -1,4 +1,5 @@
 const APP_NAME = "ZomerFit Planner";
+const API_BASE = "api";
 const STORAGE_KEY = "zomerfit-planner-state-v1";
 const AUTH_STORAGE_KEY = "zomerfit-planner-auth-v1";
 const SESSION_STORAGE_KEY = "zomerfit-planner-session-v1";
@@ -206,12 +207,14 @@ const fullDayFormatter = new Intl.DateTimeFormat("nl-BE", {
 
 let auth = loadAuth();
 let authMode = "login";
-let currentUser = loadSessionUser();
-let state = currentUser ? loadState(currentUser.id) : normalizeState(null);
+let currentUser = null;
+let state = normalizeState(null);
 let toastTimer = null;
 let pendingRegistration = null;
 let draggedTraining = null;
 let pointerTraining = null;
+let backendAvailable = false;
+let stateSaveTimer = null;
 
 function escapeHtml(value) {
   return String(value)
@@ -224,6 +227,51 @@ function escapeHtml(value) {
 
 function buttonLabel(icon, label) {
   return `${icons[icon] || ""}<span>${escapeHtml(label)}</span>`;
+}
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API_BASE}/${path}`, {
+    method: options.method || "GET",
+    credentials: "same-origin",
+    headers: options.body ? { "Content-Type": "application/json" } : {},
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error("Server-API is niet beschikbaar.");
+  }
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Serveractie mislukt.");
+  }
+  return data;
+}
+
+async function loadServerState() {
+  const data = await apiRequest("planning.php");
+  return normalizeState(data.state);
+}
+
+function persistServerStateSoon() {
+  window.clearTimeout(stateSaveTimer);
+  stateSaveTimer = window.setTimeout(() => {
+    apiRequest("planning.php", {
+      method: "POST",
+      body: { state }
+    }).catch((error) => {
+      showToast(`Planning niet gesynchroniseerd: ${error.message}`);
+    });
+  }, 350);
+}
+
+async function persistServerStateNow() {
+  window.clearTimeout(stateSaveTimer);
+  await apiRequest("planning.php", {
+    method: "POST",
+    body: { state }
+  });
 }
 
 function parseISO(iso) {
@@ -457,16 +505,29 @@ function startSession(user) {
   render();
 }
 
-function logout() {
-  saveState();
+async function logout() {
+  if (backendAvailable) {
+    try {
+      if (currentUser) {
+        await persistServerStateNow();
+      }
+      await apiRequest("auth.php?action=logout", { method: "POST", body: {} });
+    } catch {
+      // UI logout should still continue if the network reply is unavailable.
+    }
+  } else {
+    saveState();
+  }
   currentUser = null;
-  localStorage.removeItem(SESSION_STORAGE_KEY);
+  if (!backendAvailable) {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+  }
   state = normalizeState(null);
   render();
   setAuthMessage("Je bent uitgelogd.", "success");
 }
 
-function validateRegistrationBasics() {
+function validateRegistrationBasics(checkLocalUsers = true) {
   const username = els.registerUsername.value.trim();
   const normalizedUsername = normalizeUsername(username);
   const email = els.registerEmail.value.trim();
@@ -486,10 +547,10 @@ function validateRegistrationBasics() {
   if (password !== confirm) {
     return { valid: false, message: "De passwords komen niet overeen." };
   }
-  if (auth.users.some((user) => user.normalizedUsername === normalizedUsername)) {
+  if (checkLocalUsers && auth.users.some((user) => user.normalizedUsername === normalizedUsername)) {
     return { valid: false, message: "Deze username bestaat al." };
   }
-  if (auth.users.some((user) => user.normalizedEmail === normalizedEmail)) {
+  if (checkLocalUsers && auth.users.some((user) => user.normalizedEmail === normalizedEmail)) {
     return { valid: false, message: "Dit e-mailadres is al gebruikt." };
   }
 
@@ -497,9 +558,33 @@ function validateRegistrationBasics() {
 }
 
 function sendRegistrationCode() {
-  const validation = validateRegistrationBasics();
+  const validation = validateRegistrationBasics(!backendAvailable);
   if (!validation.valid) {
     setAuthMessage(validation.message);
+    return;
+  }
+
+  if (backendAvailable) {
+    apiRequest("auth.php?action=request-code", {
+      method: "POST",
+      body: {
+        username: validation.username,
+        email: validation.email
+      }
+    })
+      .then((data) => {
+        pendingRegistration = {
+          username: validation.username,
+          normalizedUsername: validation.normalizedUsername,
+          email: validation.email,
+          normalizedEmail: validation.normalizedEmail,
+          expiresAt: Date.now() + 10 * 60 * 1000
+        };
+        els.mailPreview.hidden = true;
+        els.mailPreviewCode.textContent = "";
+        setAuthMessage(data.message || `Er is een code naar ${validation.email} gestuurd.`, "success");
+      })
+      .catch((error) => setAuthMessage(error.message));
     return;
   }
 
@@ -519,7 +604,7 @@ function sendRegistrationCode() {
 }
 
 async function registerPasswordAccount() {
-  const validation = validateRegistrationBasics();
+  const validation = validateRegistrationBasics(!backendAvailable);
   const enteredCode = els.registerCode.value.trim();
   const password = els.registerPassword.value;
 
@@ -527,6 +612,38 @@ async function registerPasswordAccount() {
     setAuthMessage(validation.message);
     return;
   }
+
+  if (backendAvailable) {
+    if (!enteredCode) {
+      setAuthMessage("Vul de verificatiecode uit je mailbox in.");
+      return;
+    }
+
+    try {
+      const data = await apiRequest("auth.php?action=register", {
+        method: "POST",
+        body: {
+          username: validation.username,
+          email: validation.email,
+          password,
+          code: enteredCode
+        }
+      });
+      els.registerForm.reset();
+      pendingRegistration = null;
+      els.mailPreview.hidden = true;
+      els.mailPreviewCode.textContent = "";
+      currentUser = data.user;
+      state = await loadServerState();
+      setAuthMessage("");
+      render();
+      showToast(data.message || "Je user is aangemaakt.");
+    } catch (error) {
+      setAuthMessage(error.message);
+    }
+    return;
+  }
+
   if (!pendingRegistration) {
     setAuthMessage("Vraag eerst een verificatiecode aan.");
     return;
@@ -579,6 +696,28 @@ async function registerPasswordAccount() {
 async function loginPasswordAccount() {
   const normalizedUsername = normalizeUsername(els.loginUsername.value);
   const password = els.loginPassword.value;
+
+  if (backendAvailable) {
+    try {
+      const data = await apiRequest("auth.php?action=login", {
+        method: "POST",
+        body: {
+          username: els.loginUsername.value,
+          password
+        }
+      });
+      els.loginForm.reset();
+      currentUser = data.user;
+      state = await loadServerState();
+      setAuthMessage("");
+      render();
+      showToast("Ingelogd");
+    } catch (error) {
+      setAuthMessage(error.message);
+    }
+    return;
+  }
+
   const user = auth.users.find(
     (entry) => entry.provider === "password" && entry.normalizedUsername === normalizedUsername
   );
@@ -600,6 +739,11 @@ async function loginPasswordAccount() {
 }
 
 function signInWithProvider(provider) {
+  if (backendAvailable) {
+    window.location.href = `${API_BASE}/oauth.php?provider=${encodeURIComponent(provider)}`;
+    return;
+  }
+
   const labels = {
     google: "Google",
     apple: "Apple"
@@ -638,6 +782,11 @@ function loadState(userId = currentUser?.id) {
 
 function saveState() {
   if (!currentUser) return;
+  if (backendAvailable) {
+    localStorage.setItem(getAccountStateKey(currentUser.id), JSON.stringify(state));
+    persistServerStateSoon();
+    return;
+  }
   localStorage.setItem(getAccountStateKey(currentUser.id), JSON.stringify(state));
 }
 
@@ -1191,6 +1340,36 @@ function showToast(message) {
   }, 2400);
 }
 
+async function initializeApp() {
+  const params = new URLSearchParams(window.location.search);
+  const authError = params.get("auth_error");
+  const authSuccess = params.get("auth") === "success";
+
+  try {
+    const session = await apiRequest("auth.php?action=session");
+    backendAvailable = true;
+    currentUser = session.authenticated ? session.user : null;
+    state = currentUser ? await loadServerState() : normalizeState(null);
+  } catch {
+    backendAvailable = false;
+    currentUser = loadSessionUser();
+    state = currentUser ? loadState(currentUser.id) : normalizeState(null);
+  }
+
+  els.weekDate.value = toISO(new Date());
+  render();
+
+  if (authError) {
+    setAuthMessage(authError);
+  }
+  if (authSuccess) {
+    showToast("Ingelogd");
+  }
+  if (authError || authSuccess) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+}
+
 els.authTabs.forEach((button) => {
   button.addEventListener("click", () => {
     authMode = button.dataset.authMode;
@@ -1417,5 +1596,4 @@ els.clearWeek.addEventListener("click", clearWeek);
 els.printWeek.addEventListener("click", () => window.print());
 els.exportData.addEventListener("click", exportData);
 
-els.weekDate.value = toISO(new Date());
-render();
+initializeApp();

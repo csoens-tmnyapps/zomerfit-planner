@@ -4,4 +4,6 @@ node_modules/
 .env.*
 *.log
 npm-debug.log*
-
+api/config.generated.php
+data/*.json
+data/plans/
