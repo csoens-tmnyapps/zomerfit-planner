@@ -1,0 +1,10 @@
+{
+  "name": "zomerschema-op",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node --check app.js && node scripts/check-deploy-files.mjs"
+  }
+}
+

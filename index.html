@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zomerschema OP</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <section class="auth-shell" id="authShell" aria-label="Accounttoegang">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <p class="eyebrow">Zomerschema OP</p>
+          <h1>Accounttoegang</h1>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Accountmodus">
+          <button class="auth-tab is-active" type="button" data-auth-mode="login">Inloggen</button>
+          <button class="auth-tab" type="button" data-auth-mode="register">Registreren</button>
+        </div>
+
+        <form class="auth-form" id="loginForm">
+          <label>
+            <span>Username</span>
+            <input type="text" id="loginUsername" autocomplete="username" required>
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" id="loginPassword" autocomplete="current-password" required>
+          </label>
+          <button class="primary-button full" type="submit">Inloggen</button>
+        </form>
+
+        <form class="auth-form" id="registerForm" hidden>
+          <label>
+            <span>Username</span>
+            <input type="text" id="registerUsername" autocomplete="username" required>
+          </label>
+          <label>
+            <span>E-mail</span>
+            <input type="email" id="registerEmail" autocomplete="email" required>
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" id="registerPassword" autocomplete="new-password" minlength="6" required>
+          </label>
+          <label>
+            <span>Password herhalen</span>
+            <input type="password" id="registerPasswordConfirm" autocomplete="new-password" minlength="6" required>
+          </label>
+          <div class="verification-row">
+            <label>
+              <span>Verificatiecode</span>
+              <input type="text" id="registerCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+            </label>
+            <button class="soft-button" type="button" id="sendRegisterCode">Code versturen</button>
+          </div>
+          <div class="mail-preview" id="mailPreview" hidden>
+            <span class="mail-preview-label">Mailbox</span>
+            <strong id="mailPreviewCode"></strong>
+          </div>
+          <button class="primary-button full" type="submit">Account maken</button>
+        </form>
+
+        <div class="provider-divider"><span>of</span></div>
+
+        <div class="provider-actions">
+          <button class="provider-button" type="button" id="googleLogin">
+            <span class="provider-mark google-mark">G</span>
+            <span>Ga verder met Google</span>
+          </button>
+          <button class="provider-button" type="button" id="appleLogin">
+            <span class="provider-mark apple-mark"></span>
+            <span>Ga verder met Apple</span>
+          </button>
+        </div>
+
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="app-shell" id="appShell" hidden>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Zomerschema OP</p>
+          <h1>Weekplanner</h1>
+        </div>
+        <div class="top-actions">
+          <span class="user-chip" id="currentUserLabel"></span>
+          <button class="ghost-button" type="button" id="logoutButton">Uitloggen</button>
+          <button class="ghost-button" type="button" id="printWeek"></button>
+          <button class="ghost-button" type="button" id="exportData"></button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="panel week-panel" aria-label="Weekbeheer en voortgang">
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Weken</h2>
+            </div>
+            <div class="week-form">
+              <input type="date" id="weekDate" aria-label="Datum in de week">
+              <button class="primary-button" type="button" id="addWeek"></button>
+            </div>
+            <div class="compact-actions">
+              <button class="soft-button" type="button" id="addCurrentWeek">Deze week</button>
+              <button class="soft-button" type="button" id="addNextWeek">Volgende week</button>
+            </div>
+            <div class="week-list" id="weekList"></div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Vereisten</h2>
+              <span class="score-chip" id="weekScore">0/7</span>
+            </div>
+            <div class="requirement-list" id="requirementSummary"></div>
+            <div class="gap-list" id="gapList"></div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Weekacties</h2>
+            </div>
+            <div class="action-stack">
+              <button class="primary-button full" type="button" id="smartPlan"></button>
+              <button class="danger-button full" type="button" id="clearWeek"></button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="planner-surface" aria-label="Weekplanning">
+          <div class="week-header">
+            <div>
+              <p class="eyebrow" id="weekLabel">Week</p>
+              <h2 id="weekRange"></h2>
+            </div>
+            <div class="week-stats">
+              <span id="plannedTotal">0 gepland</span>
+              <span id="doneTotal">0 gedaan</span>
+            </div>
+          </div>
+
+          <div class="day-tabs" id="dayTabs"></div>
+
+          <section class="day-board">
+            <div class="day-board-header">
+              <div>
+                <p class="eyebrow" id="selectedDayLabel"></p>
+                <h3 id="selectedDateLabel"></h3>
+              </div>
+              <div class="day-actions">
+                <button class="soft-button" type="button" id="markDayDone"></button>
+                <button class="danger-button" type="button" id="clearDay"></button>
+              </div>
+            </div>
+
+            <div class="day-items" id="dayItems"></div>
+
+            <label class="note-field" for="dayNote">
+              <span>Dagnotitie</span>
+              <textarea id="dayNote" rows="4"></textarea>
+            </label>
+          </section>
+        </section>
+
+        <aside class="panel exercise-panel" aria-label="Oefenboxen">
+          <div class="section-heading sticky-heading">
+            <div>
+              <h2>Oefenboxen</h2>
+              <p id="selectedDayChip"></p>
+            </div>
+          </div>
+          <div class="exercise-boxes" id="exerciseBoxes"></div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

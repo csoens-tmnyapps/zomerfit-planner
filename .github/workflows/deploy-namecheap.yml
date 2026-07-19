@@ -1,0 +1,80 @@
+name: Deploy to Namecheap
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: namecheap-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Upload static app
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate app
+        run: npm run validate
+
+      - name: Check deployment secrets
+        env:
+          NAMECHEAP_FTP_HOST: ${{ secrets.NAMECHEAP_FTP_HOST }}
+          NAMECHEAP_FTP_USERNAME: ${{ secrets.NAMECHEAP_FTP_USERNAME }}
+          NAMECHEAP_FTP_PASSWORD: ${{ secrets.NAMECHEAP_FTP_PASSWORD }}
+          NAMECHEAP_FTP_DIR: ${{ secrets.NAMECHEAP_FTP_DIR }}
+        run: |
+          test -n "$NAMECHEAP_FTP_HOST"
+          test -n "$NAMECHEAP_FTP_USERNAME"
+          test -n "$NAMECHEAP_FTP_PASSWORD"
+          test -n "$NAMECHEAP_FTP_DIR"
+
+      - name: Install FTP client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Deploy to Namecheap
+        env:
+          NAMECHEAP_FTP_HOST: ${{ secrets.NAMECHEAP_FTP_HOST }}
+          NAMECHEAP_FTP_USERNAME: ${{ secrets.NAMECHEAP_FTP_USERNAME }}
+          NAMECHEAP_FTP_PASSWORD: ${{ secrets.NAMECHEAP_FTP_PASSWORD }}
+          NAMECHEAP_FTP_DIR: ${{ secrets.NAMECHEAP_FTP_DIR }}
+          NAMECHEAP_FTP_PROTOCOL: ${{ secrets.NAMECHEAP_FTP_PROTOCOL }}
+          NAMECHEAP_DELETE_REMOTE: ${{ secrets.NAMECHEAP_DELETE_REMOTE }}
+        run: |
+          PROTOCOL="${NAMECHEAP_FTP_PROTOCOL:-ftp}"
+          DELETE_FLAG=""
+
+          if [ "$NAMECHEAP_DELETE_REMOTE" = "true" ]; then
+            DELETE_FLAG="--delete"
+          fi
+
+          lftp -u "$NAMECHEAP_FTP_USERNAME","$NAMECHEAP_FTP_PASSWORD" "${PROTOCOL}://${NAMECHEAP_FTP_HOST}" <<EOF
+          set ftp:ssl-allow true
+          set ssl:verify-certificate no
+          set net:max-retries 2
+          set net:timeout 30
+          mkdir -p "$NAMECHEAP_FTP_DIR"
+          mirror --reverse $DELETE_FLAG --verbose \
+            --exclude-glob ".git*" \
+            --exclude-glob ".github/*" \
+            --exclude-glob "node_modules/*" \
+            --exclude-glob "scripts/*" \
+            --exclude-glob "README.md" \
+            --exclude-glob "package.json" \
+            --exclude-glob "package-lock.json" \
+            ./ "$NAMECHEAP_FTP_DIR"
+          bye
+          EOF
+
