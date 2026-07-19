@@ -1,5 +1,5 @@
 {
-  "name": "zomerschema-op",
+  "name": "zomerfit-planner",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,4 +7,3 @@
     "validate": "node --check app.js && node scripts/check-deploy-files.mjs"
   }
 }
-

@@ -1,6 +1,10 @@
-const STORAGE_KEY = "zomerschema-op-state-v1";
-const AUTH_STORAGE_KEY = "zomerschema-op-auth-v1";
-const SESSION_STORAGE_KEY = "zomerschema-op-session-v1";
+const APP_NAME = "ZomerFit Planner";
+const STORAGE_KEY = "zomerfit-planner-state-v1";
+const AUTH_STORAGE_KEY = "zomerfit-planner-auth-v1";
+const SESSION_STORAGE_KEY = "zomerfit-planner-session-v1";
+const LEGACY_STORAGE_KEY = "zomerschema-op-state-v1";
+const LEGACY_AUTH_STORAGE_KEY = "zomerschema-op-auth-v1";
+const LEGACY_SESSION_STORAGE_KEY = "zomerschema-op-session-v1";
 
 const boxes = [
   {
@@ -334,7 +338,8 @@ function normalizeState(raw) {
 
 function loadAuth() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
+    const storedAuth = localStorage.getItem(AUTH_STORAGE_KEY) || localStorage.getItem(LEGACY_AUTH_STORAGE_KEY);
+    const parsed = JSON.parse(storedAuth);
     return {
       users: Array.isArray(parsed?.users) ? parsed.users : []
     };
@@ -349,7 +354,8 @@ function saveAuth() {
 
 function loadSessionUser() {
   try {
-    const session = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY));
+    const storedSession = localStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(LEGACY_SESSION_STORAGE_KEY);
+    const session = JSON.parse(storedSession);
     return auth.users.find((user) => user.id === session?.userId) || null;
   } catch {
     return null;
@@ -386,6 +392,10 @@ function getAccountStateKey(userId) {
   return `${STORAGE_KEY}:${userId}`;
 }
 
+function getLegacyAccountStateKey(userId) {
+  return `${LEGACY_STORAGE_KEY}:${userId}`;
+}
+
 function makeSalt() {
   if (window.crypto && typeof window.crypto.getRandomValues === "function") {
     const bytes = new Uint8Array(16);
@@ -416,9 +426,20 @@ function initializeUserState(userId, importLegacy) {
   if (localStorage.getItem(key)) return;
 
   let initialState = normalizeState(null);
+  const legacyAccountState = localStorage.getItem(getLegacyAccountStateKey(userId));
+  if (legacyAccountState) {
+    try {
+      initialState = normalizeState(JSON.parse(legacyAccountState));
+      localStorage.setItem(key, JSON.stringify(initialState));
+      return;
+    } catch {
+      initialState = normalizeState(null);
+    }
+  }
+
   if (importLegacy) {
     try {
-      const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY));
       initialState = normalizeState(legacy);
     } catch {
       initialState = normalizeState(null);
@@ -529,7 +550,7 @@ async function registerPasswordAccount() {
     return;
   }
 
-  const importLegacy = auth.users.length === 0 && Boolean(localStorage.getItem(STORAGE_KEY));
+  const importLegacy = auth.users.length === 0 && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
   const salt = makeSalt();
   const user = {
     id: `password-${makeId()}`,
@@ -584,7 +605,7 @@ function signInWithProvider(provider) {
     apple: "Apple"
   };
   const providerLabel = labels[provider];
-  const importLegacy = auth.users.length === 0 && Boolean(localStorage.getItem(STORAGE_KEY));
+  const importLegacy = auth.users.length === 0 && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
   let user = auth.users.find((entry) => entry.provider === provider);
 
   if (!user) {
@@ -608,7 +629,8 @@ function signInWithProvider(provider) {
 function loadState(userId = currentUser?.id) {
   try {
     const key = userId ? getAccountStateKey(userId) : STORAGE_KEY;
-    return normalizeState(JSON.parse(localStorage.getItem(key)));
+    const legacyKey = userId ? getLegacyAccountStateKey(userId) : LEGACY_STORAGE_KEY;
+    return normalizeState(JSON.parse(localStorage.getItem(key) || localStorage.getItem(legacyKey)));
   } catch {
     return normalizeState(null);
   }
@@ -905,7 +927,7 @@ function moveDraggedTraining(payload, targetDateISO) {
 function exportData() {
   const data = {
     exportedAt: new Date().toISOString(),
-    source: "Zomerschema OP",
+    source: APP_NAME,
     account: currentUser
       ? {
           username: currentUser.username,
@@ -918,7 +940,7 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `zomerschema-${getActiveWeek().startISO}.json`;
+  link.download = `zomerfit-planner-${getActiveWeek().startISO}.json`;
   document.body.append(link);
   link.click();
   link.remove();

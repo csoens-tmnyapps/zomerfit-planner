@@ -1,6 +1,6 @@
-# Zomerschema OP
+# ZomerFit Planner
 
-Een statische weekplanner voor het zomerschema OP. De app kan rechtstreeks op Namecheap shared hosting worden geplaatst.
+Een statische weekplanner voor zomertrainingen. De app kan rechtstreeks op Namecheap shared hosting worden geplaatst.
 
 ## Lokaal bekijken
 
@@ -27,20 +27,19 @@ Maak in GitHub bij je repo deze secrets aan via `Settings` -> `Secrets and varia
 | `NAMECHEAP_FTP_PROTOCOL` | `ftp` | Optioneel: `ftp` of `sftp` |
 | `NAMECHEAP_DELETE_REMOTE` | `true` | Optioneel: verwijdert remote bestanden die lokaal niet meer bestaan |
 
-Gebruik `public_html/` voor je hoofddomein. Gebruik bijvoorbeeld `public_html/zomerschema/` als je de app in een submap wilt hosten.
+Gebruik `public_html/` voor je hoofddomein. Gebruik bijvoorbeeld `public_html/zomerfit-planner/` als je de app in een submap wilt hosten.
 
 ## Eerste push naar GitHub
 
-Maak op GitHub een lege repo aan, bijvoorbeeld `zomerschema-op`. Koppel daarna deze lokale repo:
+Maak op GitHub een lege repo aan, bijvoorbeeld `zomerfit-planner`. Koppel daarna deze lokale repo:
 
 ```bash
-git remote add origin git@github.com:JOUW-GEBRUIKER/zomerschema-op.git
+git remote add origin git@github.com:JOUW-GEBRUIKER/zomerfit-planner.git
 git push -u origin main
 ```
 
-Na de push draait de workflow automatisch. Je kunt hem ook handmatig starten via `Actions` -> `Deploy to Namecheap` -> `Run workflow`.
+Na de push draait de workflow automatisch. Je kunt hem ook handmatig starten via `Actions` -> `Deploy ZomerFit Planner to Namecheap` -> `Run workflow`.
 
 ## Productienotitie
 
 De app is nu klaar als statische Namecheap-app. Accounts, planning en de verificatiecode worden lokaal in de browser bewaard. Voor echte productieaccounts met serverdatabase, echte e-mailverzending en echte Google/Apple-login is een backend nodig, bijvoorbeeld PHP/MySQL op Namecheap of een aparte auth-service.
-

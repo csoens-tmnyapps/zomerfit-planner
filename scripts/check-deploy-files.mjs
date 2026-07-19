@@ -17,9 +17,8 @@ if (!html.includes('src="app.js"')) {
   throw new Error("index.html verwijst niet naar app.js");
 }
 
-if (!app.includes("zomerschema-op-state-v1")) {
+if (!app.includes("zomerfit-planner-state-v1")) {
   throw new Error("app.js mist de opslagconfiguratie");
 }
 
 console.log("Deploybestanden zijn in orde.");
-
