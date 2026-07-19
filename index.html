@@ -48,7 +48,20 @@
             <span>Password herhalen</span>
             <input type="password" id="registerPasswordConfirm" autocomplete="new-password" minlength="6" required>
           </label>
-          <button class="soft-button full" type="button" id="sendRegisterCode">Code naar mailbox sturen</button>
+          <div class="registration-guide">
+            <div class="registration-steps" aria-label="Registratiestappen">
+              <span class="registration-step is-active" id="registrationStepDetails">
+                <span class="registration-step-number">1</span>
+                <span>Gegevens</span>
+              </span>
+              <span class="registration-step" id="registrationStepCode">
+                <span class="registration-step-number">2</span>
+                <span>Code</span>
+              </span>
+            </div>
+            <p class="register-help" id="registerHelp">Vul eerst je gegevens in. Daarna sturen we een verificatiecode naar je mailbox voor de volgende stap.</p>
+          </div>
+          <button class="soft-button full" type="button" id="sendRegisterCode">Verificatiecode aanvragen</button>
           <div class="verification-step" id="registerVerificationStep" hidden>
             <label>
               <span>Verificatiecode</span>

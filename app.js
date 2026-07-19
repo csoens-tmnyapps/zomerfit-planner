@@ -141,6 +141,9 @@ const els = {
   registerEmail: document.getElementById("registerEmail"),
   registerPassword: document.getElementById("registerPassword"),
   registerPasswordConfirm: document.getElementById("registerPasswordConfirm"),
+  registrationStepDetails: document.getElementById("registrationStepDetails"),
+  registrationStepCode: document.getElementById("registrationStepCode"),
+  registerHelp: document.getElementById("registerHelp"),
   registerVerificationStep: document.getElementById("registerVerificationStep"),
   registerCode: document.getElementById("registerCode"),
   sendRegisterCode: document.getElementById("sendRegisterCode"),
@@ -559,7 +562,13 @@ function validateRegistrationBasics(checkLocalUsers = true) {
 function setRegistrationCodeStep(isVisible) {
   els.registerVerificationStep.hidden = !isVisible;
   els.registerCode.required = isVisible;
-  els.sendRegisterCode.textContent = isVisible ? "Nieuwe code sturen" : "Code naar mailbox sturen";
+  els.registrationStepDetails.classList.toggle("is-active", !isVisible);
+  els.registrationStepDetails.classList.toggle("is-complete", isVisible);
+  els.registrationStepCode.classList.toggle("is-active", isVisible);
+  els.registerHelp.textContent = isVisible
+    ? "Check je mailbox en vul de code hieronder in om je account te bevestigen."
+    : "Vul eerst je gegevens in. Daarna sturen we een verificatiecode naar je mailbox voor de volgende stap.";
+  els.sendRegisterCode.textContent = isVisible ? "Nieuwe code sturen" : "Verificatiecode aanvragen";
   if (!isVisible) {
     els.registerCode.value = "";
     els.mailPreview.hidden = true;
@@ -614,7 +623,7 @@ function sendRegistrationCode() {
         els.mailPreview.hidden = true;
         els.mailPreviewCode.textContent = "";
         setRegistrationCodeStep(true);
-        setAuthMessage(data.message || `Er is een code naar ${validation.email} gestuurd.`, "success");
+        setAuthMessage(`${data.message || `Er is een code naar ${validation.email} gestuurd.`} Gebruik die code hieronder.`, "success");
         els.registerCode.focus();
       })
       .catch((error) => setAuthMessage(error.message));
@@ -634,7 +643,7 @@ function sendRegistrationCode() {
   setRegistrationCodeStep(true);
   els.mailPreview.hidden = false;
   els.mailPreviewCode.textContent = code;
-  setAuthMessage(`Er is een code naar ${validation.email} gestuurd.`, "success");
+  setAuthMessage(`Er is een code naar ${validation.email} gestuurd. Gebruik die code hieronder.`, "success");
   els.registerCode.focus();
 }
 
