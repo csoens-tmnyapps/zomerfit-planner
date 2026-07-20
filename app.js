@@ -849,6 +849,12 @@ function qualifyingSessions(week, box, key) {
   }).length;
 }
 
+function plannedSessions(week, box) {
+  return weekDays(week).filter((iso) =>
+    week.days[iso].items.some((item) => item.boxId === box.id && item.planned)
+  ).length;
+}
+
 function weekTotals(week) {
   return weekDays(week).reduce(
     (total, iso) => {
@@ -1146,7 +1152,7 @@ function renderRequirements() {
   const week = getActiveWeek();
   let complete = 0;
   const rows = boxes.map((box) => {
-    const planned = qualifyingSessions(week, box, "planned");
+    const planned = plannedSessions(week, box);
     const done = qualifyingSessions(week, box, "done");
     const isComplete = done >= box.target.sessions;
     if (isComplete) complete += 1;
