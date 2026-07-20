@@ -1031,7 +1031,7 @@ body.is-dragging-training .day-tab {
     top: 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
     padding: 8px 10px;
     background: rgba(244, 247, 242, 0.96);
