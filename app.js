@@ -855,6 +855,35 @@ function plannedSessions(week, box) {
   ).length;
 }
 
+function shortBoxTitle(box) {
+  return box.title
+    .replace(/oefeningen$/i, "")
+    .replace(/scholing$/i, "")
+    .trim();
+}
+
+function dayRequirementTags(day) {
+  return boxes.map((box) => {
+    const planned = uniqueExercisesForDay(day, box.id, "planned").size;
+    const done = uniqueExercisesForDay(day, box.id, "done").size;
+    if (!planned && !done) return "";
+
+    const parts = [];
+    if (planned) parts.push(`${planned} gepland`);
+    if (done) parts.push(`${done} gedaan`);
+    const visibleCount = planned && done
+      ? `${planned}/${done}`
+      : planned
+        ? `${planned} gepland`
+        : `${done} gedaan`;
+    return `
+      <span class="day-requirement-chip" style="--box-color: ${box.color};" title="${escapeHtml(box.title)}: ${escapeHtml(parts.join(", "))}">
+        ${escapeHtml(shortBoxTitle(box))} ${escapeHtml(visibleCount)}
+      </span>
+    `;
+  }).join("");
+}
+
 function weekTotals(week) {
   return weekDays(week).reduce(
     (total, iso) => {
@@ -1201,6 +1230,7 @@ function renderDayTabs() {
   els.dayTabs.innerHTML = weekDays(week).map((iso) => {
     const date = parseISO(iso);
     const day = week.days[iso];
+    const requirementTags = dayRequirementTags(day);
     return `
       <button
         class="day-tab ${iso === state.selectedDateISO ? "is-active" : ""} ${iso === todayISO ? "is-today" : ""}"
@@ -1211,6 +1241,7 @@ function renderDayTabs() {
         <strong>${escapeHtml(dayFormatter.format(date))}</strong>
         <span>${escapeHtml(shortDateFormatter.format(date))}</span>
         <span>${countItems(day, "planned")} gepland, ${countItems(day, "done")} gedaan</span>
+        <span class="day-requirement-tags">${requirementTags}</span>
       </button>
     `;
   }).join("");

@@ -101,48 +101,38 @@
       </header>
 
       <nav class="mobile-view-switcher" role="tablist" aria-label="Mobiele appnavigatie">
-        <button class="mobile-view-tab is-active" type="button" role="tab" data-mobile-view="planning" aria-controls="weekPanel planningPanel">Weekplanning</button>
+        <button class="mobile-view-tab is-active" type="button" role="tab" data-mobile-view="planning" aria-controls="planningPanel">Weekplanning</button>
         <button class="mobile-view-tab" type="button" role="tab" data-mobile-view="exercises" aria-controls="exercisePanel">Oefeningen</button>
       </nav>
 
       <main class="layout">
-        <aside class="panel week-panel" id="weekPanel" data-mobile-panel="planning" aria-label="Weekbeheer en voortgang">
-          <section class="panel-section">
+        <section class="planner-surface" id="planningPanel" data-mobile-panel="planning" aria-label="Weekplanning">
+          <section class="week-tools" id="weekPanel" aria-label="Weekbeheer">
             <div class="section-heading">
-              <h2>Weken</h2>
+              <div>
+                <p class="eyebrow">Weekbeheer</p>
+                <h2>Wissel of voeg een week toe</h2>
+              </div>
             </div>
-            <div class="week-form">
-              <input type="date" id="weekDate" aria-label="Datum in de week">
-              <button class="primary-button" type="button" id="addWeek"></button>
-            </div>
-            <div class="compact-actions">
-              <button class="soft-button" type="button" id="addCurrentWeek">Deze week</button>
-              <button class="soft-button" type="button" id="addNextWeek">Volgende week</button>
+            <div class="week-tools-grid">
+              <div class="week-picker">
+                <div class="week-form">
+                  <input type="date" id="weekDate" aria-label="Datum in de week">
+                  <button class="primary-button" type="button" id="addWeek"></button>
+                </div>
+                <div class="compact-actions">
+                  <button class="soft-button" type="button" id="addCurrentWeek">Deze week</button>
+                  <button class="soft-button" type="button" id="addNextWeek">Volgende week</button>
+                </div>
+              </div>
+              <div class="action-stack week-actions-inline">
+                <button class="primary-button" type="button" id="smartPlan"></button>
+                <button class="danger-button" type="button" id="clearWeek"></button>
+              </div>
             </div>
             <div class="week-list" id="weekList"></div>
           </section>
 
-          <section class="panel-section">
-            <div class="section-heading">
-              <h2>Vereisten</h2>
-              <span class="score-chip" id="weekScore">0/7</span>
-            </div>
-            <div class="requirement-list" id="requirementSummary"></div>
-            <div class="gap-list" id="gapList"></div>
-          </section>
-
-          <section class="panel-section">
-            <div class="section-heading">
-              <h2>Weekacties</h2>
-            </div>
-            <div class="action-stack">
-              <button class="primary-button full" type="button" id="smartPlan"></button>
-              <button class="danger-button full" type="button" id="clearWeek"></button>
-            </div>
-          </section>
-        </aside>
-
-        <section class="planner-surface" id="planningPanel" data-mobile-panel="planning" aria-label="Weekplanning">
           <div class="week-header">
             <div>
               <p class="eyebrow" id="weekLabel">Week</p>
@@ -153,6 +143,15 @@
               <span id="doneTotal">0 gedaan</span>
             </div>
           </div>
+
+          <section class="week-requirements" aria-label="Vereisten voor deze week">
+            <div class="section-heading">
+              <h2>Vereisten deze week</h2>
+              <span class="score-chip" id="weekScore">0/7</span>
+            </div>
+            <div class="requirement-list" id="requirementSummary"></div>
+            <div class="gap-list" id="gapList"></div>
+          </section>
 
           <div class="day-tabs" id="dayTabs"></div>
 
