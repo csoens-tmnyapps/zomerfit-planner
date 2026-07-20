@@ -356,6 +356,10 @@ textarea:focus-visible {
   gap: 8px;
 }
 
+.mobile-view-switcher {
+  display: none;
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(280px, 330px) minmax(0, 1fr) minmax(320px, 430px);
@@ -1022,6 +1026,38 @@ body.is-dragging-training .day-tab {
     flex-direction: column;
   }
 
+  .mobile-view-switcher {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 8px 10px;
+    background: rgba(244, 247, 242, 0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+
+  .mobile-view-tab {
+    min-height: 40px;
+    padding: 0 8px;
+    color: var(--muted);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.86rem;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .mobile-view-tab.is-active {
+    color: #ffffff;
+    background: var(--teal);
+    border-color: var(--teal);
+    box-shadow: 0 8px 18px rgba(15, 118, 110, 0.18);
+  }
+
   .top-actions,
   .day-actions {
     flex-wrap: wrap;
@@ -1030,6 +1066,10 @@ body.is-dragging-training .day-tab {
   .layout {
     grid-template-columns: 1fr;
     padding: 10px;
+  }
+
+  .layout > [data-mobile-panel].is-mobile-hidden {
+    display: none;
   }
 
   .planner-surface,

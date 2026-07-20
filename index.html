@@ -100,8 +100,14 @@
         </div>
       </header>
 
+      <nav class="mobile-view-switcher" role="tablist" aria-label="Mobiele appnavigatie">
+        <button class="mobile-view-tab" type="button" role="tab" data-mobile-view="week" aria-controls="weekPanel">Week</button>
+        <button class="mobile-view-tab is-active" type="button" role="tab" data-mobile-view="planning" aria-controls="planningPanel">Planning</button>
+        <button class="mobile-view-tab" type="button" role="tab" data-mobile-view="exercises" aria-controls="exercisePanel">Oefeningen</button>
+      </nav>
+
       <main class="layout">
-        <aside class="panel week-panel" aria-label="Weekbeheer en voortgang">
+        <aside class="panel week-panel" id="weekPanel" data-mobile-panel="week" aria-label="Weekbeheer en voortgang">
           <section class="panel-section">
             <div class="section-heading">
               <h2>Weken</h2>
@@ -137,7 +143,7 @@
           </section>
         </aside>
 
-        <section class="planner-surface" aria-label="Weekplanning">
+        <section class="planner-surface" id="planningPanel" data-mobile-panel="planning" aria-label="Weekplanning">
           <div class="week-header">
             <div>
               <p class="eyebrow" id="weekLabel">Week</p>
@@ -172,7 +178,7 @@
           </section>
         </section>
 
-        <aside class="panel exercise-panel" aria-label="Oefenboxen">
+        <aside class="panel exercise-panel" id="exercisePanel" data-mobile-panel="exercises" aria-label="Oefenboxen">
           <div class="section-heading sticky-heading">
             <div>
               <h2>Oefenboxen</h2>

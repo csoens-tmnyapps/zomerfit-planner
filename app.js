@@ -152,6 +152,8 @@ const els = {
   authMessage: document.getElementById("authMessage"),
   currentUserLabel: document.getElementById("currentUserLabel"),
   logoutButton: document.getElementById("logoutButton"),
+  mobileViewTabs: document.querySelectorAll("[data-mobile-view]"),
+  mobilePanels: document.querySelectorAll("[data-mobile-panel]"),
   weekDate: document.getElementById("weekDate"),
   addWeek: document.getElementById("addWeek"),
   addCurrentWeek: document.getElementById("addCurrentWeek"),
@@ -217,6 +219,7 @@ let draggedTraining = null;
 let pointerTraining = null;
 let backendAvailable = false;
 let stateSaveTimer = null;
+let mobileView = "planning";
 
 function escapeHtml(value) {
   return String(value)
@@ -229,6 +232,23 @@ function escapeHtml(value) {
 
 function buttonLabel(icon, label) {
   return `${icons[icon] || ""}<span>${escapeHtml(label)}</span>`;
+}
+
+function setMobileView(view) {
+  mobileView = view;
+  renderMobileView();
+}
+
+function renderMobileView() {
+  els.mobileViewTabs.forEach((button) => {
+    const isActive = button.dataset.mobileView === mobileView;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-selected", String(isActive));
+  });
+
+  els.mobilePanels.forEach((panel) => {
+    panel.classList.toggle("is-mobile-hidden", panel.dataset.mobilePanel !== mobileView);
+  });
 }
 
 async function apiRequest(path, options = {}) {
@@ -918,6 +938,7 @@ function addSelectedExercises(boxId, mode) {
   selectedByBox[boxId] = new Set();
   saveState();
   render();
+  setMobileView("planning");
   showToast(`${selected.length} oefening${selected.length === 1 ? "" : "en"} toegevoegd aan ${box.title}`);
 }
 
@@ -931,6 +952,7 @@ function addMinimumSession(boxId) {
   });
   saveState();
   render();
+  setMobileView("planning");
   showToast(`${box.title} toegevoegd aan de planning`);
 }
 
@@ -1312,6 +1334,7 @@ function renderAuth() {
   els.authTabs.forEach((button) => {
     button.classList.toggle("is-active", button.dataset.authMode === authMode);
   });
+  renderMobileView();
 }
 
 function renderCurrentUser() {
@@ -1394,6 +1417,10 @@ els.sendRegisterCode.addEventListener("click", sendRegistrationCode);
   input.addEventListener("input", resetRegistrationCodeWhenIdentityChanges);
 });
 els.logoutButton.addEventListener("click", logout);
+
+els.mobileViewTabs.forEach((button) => {
+  button.addEventListener("click", () => setMobileView(button.dataset.mobileView));
+});
 
 els.addWeek.addEventListener("click", () => {
   const source = els.weekDate.value ? parseISO(els.weekDate.value) : new Date();
