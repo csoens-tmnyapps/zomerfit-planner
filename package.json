@@ -1,9 +1,37 @@
 {
   "name": "zomerfit-planner",
-  "version": "1.0.0",
-  "private": true,
+  "version": "2.0.0",
+  "description": "Een gebruiksvriendelijke, mobile friendly webapp om voorgedefinieerde oefeningen makkelijk te kunnen plannen voor turnsters van Pegasus Drongen",
   "type": "module",
+  "private": true,
   "scripts": {
-    "validate": "node --check app.js && node scripts/check-deploy-files.mjs"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src --ext .js,.ts",
+    "lint:fix": "eslint src --ext .js,.ts --fix",
+    "format": "prettier --write \"src/**/*.{js,ts,css,html}\"",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage",
+    "validate": "node --check src/app.js && node scripts/check-deploy-files.mjs"
+  },
+  "dependencies": {
+    "dompurify": "^3.0.6",
+    "lodash.debounce": "^4.0.8"
+  },
+  "devDependencies": {
+    "@types/lodash.debounce": "^4.0.9",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "@vitejs/plugin-basic-ssl": "^1.1.0",
+    "eslint": "^8.56.0",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "jsdom": "^23.0.1",
+    "prettier": "^3.2.4",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.10",
+    "vitest": "^1.1.0"
   }
 }
